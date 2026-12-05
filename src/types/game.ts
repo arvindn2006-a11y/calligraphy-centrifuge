@@ -4,6 +4,7 @@ export type GameState =
   | 'LEVEL_SELECT'
   | 'HOW_TO_PLAY'
   | 'SETTINGS'
+  | 'CREDITS'
   | 'PLAYING'
   | 'PAUSED'
   | 'LEVEL_COMPLETE'

@@ -12,6 +12,7 @@ interface MainMenuProps {
   onLevelSelect: () => void;
   onHowToPlay: () => void;
   onSettings: () => void;
+  onCredits: () => void;
   onToggleMute: () => void;
 }
 
@@ -22,6 +23,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onLevelSelect,
   onHowToPlay,
   onSettings,
+  onCredits,
   onToggleMute,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -217,6 +219,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               SETTINGS
             </button>
           </div>
+
+          <button
+            onClick={clickWrap(onCredits)}
+            className="bronze-btn font-display text-xs font-semibold tracking-[0.18em] py-2.5 px-4 rounded-sm cursor-pointer"
+          >
+            CREDITS
+          </button>
         </div>
       </motion.div>
     </div>

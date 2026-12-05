@@ -8,6 +8,7 @@ import { MainMenu } from './components/MainMenu';
 import { LevelSelect } from './components/LevelSelect';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { SettingsModal } from './components/SettingsModal';
+import { CreditsModal } from './components/CreditsModal';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHud } from './components/GameHud';
 import { PauseOverlay, ResultOverlay } from './components/GameOverlays';
@@ -92,7 +93,7 @@ export function App() {
     <div className="relative w-full h-full overflow-hidden bg-[#120d08]">
       {gameState === 'INTRO' && <OpeningSequence onComplete={() => setGameState('MENU')} />}
 
-      {(gameState === 'MENU' || gameState === 'HOW_TO_PLAY' || gameState === 'SETTINGS') && (
+      {(gameState === 'MENU' || gameState === 'HOW_TO_PLAY' || gameState === 'SETTINGS' || gameState === 'CREDITS') && (
         <MainMenu
           saveData={saveData}
           onPlay={() => startLevel(1)}
@@ -100,6 +101,7 @@ export function App() {
           onLevelSelect={() => setGameState('LEVEL_SELECT')}
           onHowToPlay={() => setGameState('HOW_TO_PLAY')}
           onSettings={() => setGameState('SETTINGS')}
+          onCredits={() => setGameState('CREDITS')}
           onToggleMute={() => updateAudio(saveData.musicVolume, saveData.sfxVolume, !saveData.muted)}
         />
       )}
@@ -113,6 +115,8 @@ export function App() {
           onClose={() => setGameState('MENU')}
         />
       )}
+
+      {gameState === 'CREDITS' && <CreditsModal onClose={() => setGameState('MENU')} />}
 
       {gameState === 'LEVEL_SELECT' && (
         <LevelSelect
