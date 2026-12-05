@@ -152,8 +152,8 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
       </div>
 
-      {/* Tutorial / Warning Banner */}
-      <div className="flex flex-col items-center gap-2 pointer-events-none">
+      {/* Tutorial / Warning Banner (positioned near top, never blocking centrifuge) */}
+      <div className="flex flex-col items-center gap-2 pointer-events-none mt-2 mb-auto">
         {hud.instability > 75 && (
           <div className="px-4 py-1.5 rounded-sm bg-rose-950/90 border border-rose-500/60 text-rose-200 font-mono-tech text-xs flex items-center gap-2 animate-pulse">
             <AlertTriangle className="w-4 h-4 text-rose-400" />

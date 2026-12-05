@@ -3,7 +3,7 @@ import type { GameState, HudSnapshot, LevelResult, SaveData } from './types/game
 import { LEVELS } from './data/levels';
 import { getHighestUnlockedLevel, loadSaveData, saveGameData } from './utils/storage';
 import { audioManager } from './utils/audio';
-import { OpeningSequence } from './components/OpeningSequence';
+import { UniversalOpeningSequence } from './components/UniversalOpeningSequence';
 import { MainMenu } from './components/MainMenu';
 import { LevelSelect } from './components/LevelSelect';
 import { HowToPlayModal } from './components/HowToPlayModal';
@@ -91,7 +91,12 @@ export function App() {
 
   return (
     <div className="relative w-full h-full overflow-hidden bg-[#120d08]">
-      {gameState === 'INTRO' && <OpeningSequence onComplete={() => setGameState('MENU')} />}
+      {gameState === 'INTRO' && (
+        <UniversalOpeningSequence
+          gameTitle="CALLIGRAPHY CENTRIFUGE"
+          onDone={() => setGameState('MENU')}
+        />
+      )}
 
       {(gameState === 'MENU' || gameState === 'HOW_TO_PLAY' || gameState === 'SETTINGS' || gameState === 'CREDITS') && (
         <MainMenu

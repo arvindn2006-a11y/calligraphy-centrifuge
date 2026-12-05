@@ -199,7 +199,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       const spec = ORE_SPECS[type];
       const cent = centrifuges[centIdx];
       const a = Math.random() * Math.PI * 2;
-      const r = 10 + Math.random() * (cent.drumRadius * 0.45);
+      const r = cent.drumRadius * 0.65 + Math.random() * (cent.drumRadius * 0.3);
       ores.push({
         id: nextOreId++,
         type,
@@ -318,6 +318,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
       if (pausedRef.current || ended) return;
 
+      if (e.key.startsWith('Arrow')) {
+        e.preventDefault();
+      }
       keysDown.add(e.key.toLowerCase());
       if (e.key === 'Shift') precisionMode = true;
       if (e.code === 'Space') {
@@ -395,8 +398,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         timeElapsed += dt;
 
         // Continuous key adjustments
-        if (keysDown.has('arrowright')) adjustSpeed(48 * dt);
-        if (keysDown.has('arrowleft')) adjustSpeed(-48 * dt);
+        if (keysDown.has('arrowright') || keysDown.has('arrowup') || keysDown.has('w')) adjustSpeed(55 * dt);
+        if (keysDown.has('arrowleft') || keysDown.has('arrowdown') || keysDown.has('s')) adjustSpeed(-55 * dt);
 
         // Update positions on resize
         const scale = getScale();
@@ -525,8 +528,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           const ty = nx;
           const swirlAccel = omega * 42;
 
-          ore.vx += (nx * centrifugalAccel * 0.55 + tx * swirlAccel) * dt;
-          ore.vy += (ny * centrifugalAccel * 0.55 + ty * swirlAccel) * dt;
+          ore.vx += (nx * centrifugalAccel * 1.15 + tx * swirlAccel) * dt;
+          ore.vy += (ny * centrifugalAccel * 1.15 + ty * swirlAccel) * dt;
 
           // Drag
           ore.vx *= Math.pow(ore.drag, dt * 60);
@@ -616,12 +619,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 addFloatingText(ore.x, ore.y - 10, 'WRONG RING', '#e05252');
               }
             } else {
-              // Bounce off outer wall
-              ore.vx = -nx * Math.max(65, Math.hypot(ore.vx, ore.vy) * 0.72);
-              ore.vy = -ny * Math.max(65, Math.hypot(ore.vx, ore.vy) * 0.72);
+              // Slide tangentially along outer rim toward collectors
+              const tangentSpeed = Math.max(95, Math.hypot(ore.vx, ore.vy) * 0.9);
+              ore.vx = tx * tangentSpeed * cent.direction - nx * 12;
+              ore.vy = ty * tangentSpeed * cent.direction - ny * 12;
               ore.x = cent.x + nx * (cent.outerRadius - 14 * scale);
               ore.y = cent.y + ny * (cent.outerRadius - 14 * scale);
-              audioManager.playOreCollision();
             }
           }
         }
@@ -813,9 +816,21 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.arc(cent.x, cent.y, midR, col.startAngle, col.startAngle + col.arcSpan);
         ctx.strokeStyle = spec.color;
         ctx.lineWidth = thickness + col.pulse * 8;
-        ctx.globalAlpha = 0.35 + col.pulse * 0.45;
+        ctx.globalAlpha = 0.25 + col.pulse * 0.45;
         ctx.stroke();
         ctx.globalAlpha = 1;
+
+        // Filled progress arc
+        const fillRatio = col.targetCount > 0 ? col.collectedCount / col.targetCount : 0;
+        if (fillRatio > 0) {
+          ctx.beginPath();
+          ctx.arc(cent.x, cent.y, midR, col.startAngle, col.startAngle + col.arcSpan * fillRatio);
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = thickness * 0.75;
+          ctx.globalAlpha = 0.9;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
 
         // Label on collector
         const midAngle = col.startAngle + col.arcSpan / 2;
