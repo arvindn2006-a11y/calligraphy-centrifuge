@@ -242,17 +242,29 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const triggerDash = () => {
       if (ended || pausedRef.current) return;
       const c0 = centrifuges[0];
-      if (c0.dashCooldown > 0 || dashBattery < 22) return;
-      dashBattery = Math.max(0, dashBattery - 25);
+      if (c0.dashCooldown > 0 || dashBattery < 20) return;
+      dashBattery = Math.max(0, dashBattery - 22);
       for (const c of centrifuges) {
         c.isDashing = true;
-        c.dashTimer = 0.65;
-        c.dashCooldown = 2.0;
-        c.instability = Math.min(100, c.instability + 18);
+        c.dashTimer = 0.75;
+        c.dashCooldown = 1.6;
+        c.instability = Math.min(100, c.instability + 14);
       }
-      screenShake = 6;
+      // Give active ores a strong outward + tangential impulse so Dash visibly separates them
+      for (const ore of ores) {
+        if (ore.collected) continue;
+        const cent = centrifuges[ore.centrifugeIndex];
+        const dx = ore.x - cent.x;
+        const dy = ore.y - cent.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const boost = 165 / ore.mass;
+        ore.vx += nx * boost;
+        ore.vy += ny * boost;
+      }
+      screenShake = 5;
       audioManager.playDash();
-      addFloatingText(c0.x, c0.y - 40, 'DASH!', '#f0c75e');
     };
 
     const triggerCleanup = () => {
